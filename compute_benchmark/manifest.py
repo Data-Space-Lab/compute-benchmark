@@ -194,8 +194,30 @@ RUNTIME_FIELDS = (
 )
 
 
+ACCELERATOR_FIELDS = ("vendor", "driverLibrary", "minimumComputeCapability", "ptxIsa",
+                      "ptxTarget")
+
+
+def validate_accelerator(value, where):
+    """The GPU a runtime needs: driver library, compute capability and PTX target."""
+    _object(value, where, ACCELERATOR_FIELDS)
+    _choice(value["vendor"], f"{where}.vendor", ("nvidia",))
+    _string(value["driverLibrary"], f"{where}.driverLibrary",
+            re.compile(r"^lib[a-z0-9_]+\.so\.[0-9]+$"))
+    _string(value["minimumComputeCapability"], f"{where}.minimumComputeCapability",
+            re.compile(r"^[0-9]+\.[0-9]$"))
+    _string(value["ptxIsa"], f"{where}.ptxIsa", re.compile(r"^[0-9]+\.[0-9]$"))
+    target = _string(value["ptxTarget"], f"{where}.ptxTarget", re.compile(r"^sm_[0-9]{2,3}$"))
+    major, minor = value["minimumComputeCapability"].split(".")
+    if target != f"sm_{major}{minor}":
+        fail(f"{where}.ptxTarget", "must be the minimum compute capability's target")
+    return value
+
+
 def validate_runtime(document, where="runtime"):
-    _object(document, where, RUNTIME_FIELDS)
+    _object(document, where, RUNTIME_FIELDS, ("accelerator",))
+    if "accelerator" in document:
+        validate_accelerator(document["accelerator"], f"{where}.accelerator")
     if document["schemaVersion"] != SCHEMA_VERSION:
         fail(f"{where}.schemaVersion", f"must be {SCHEMA_VERSION}")
     _string(document["id"], f"{where}.id", PROFILE_ID)
@@ -405,6 +427,9 @@ def load_profile(directory: Path, runtimes, root: Path | None = None) -> Profile
         fail(f"{where}/manifest.json.runtime", "names no runtime of this repository")
     if digest(runtime) != pinned["sha256"]:
         fail(f"{where}/manifest.json.runtime.sha256", "digest mismatch with the runtime definition")
+    if (manifest["profile"]["workloadClass"] == "gpu") != ("accelerator" in runtime):
+        fail(f"{where}/manifest.json.runtime", "a gpu profile, and only a gpu profile, pins a "
+                                               "runtime with an accelerator")
     _check_files(manifest["workload"]["files"],
                  _regular_files(directory / "workload", f"{where}/workload"),
                  f"{where}/manifest.json.workload.files", "workload")

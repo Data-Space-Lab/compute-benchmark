@@ -64,6 +64,7 @@ Field values:
 - The files in `workload/`, `fixtures/` and `expected/` match their records
   exactly: none missing, none extra, same size and digest.
 - The pinned runtime exists, and its digest matches.
+- A `gpu` profile pins a runtime with an `accelerator`, and no other profile does.
 - A profile version directory has only `manifest.json`, `workload/`,
   `fixtures/` and `expected/`.
 
@@ -93,6 +94,21 @@ The runtime definition lives at `runtimes/<id>/<version>/runtime.json`.
 | `modules` | `standard-library` |
 | `network` | `none` |
 | `environment` | The variables the job receives |
+| `accelerator` | Optional; required for, and only for, `gpu` profiles. See below |
+
+`accelerator` describes the GPU a runtime needs:
+- `vendor`: `nvidia`.
+- `driverLibrary`: the driver library the workload loads, such as `libcuda.so.1`.
+- `minimumComputeCapability`: for example `7.0`, which is V100.
+- `ptxIsa`: the PTX ISA version its kernels use.
+- `ptxTarget`: must be the minimum compute capability's target, `sm_70` for `7.0`.
+
+Unknown fields fail.
+
+`dil-native-python3-cuda` version 1 is the same, on a node with an NVIDIA GPU
+allocated to the job. It also passes `CUDA_VISIBLE_DEVICES` and
+`GPU_DEVICE_ORDINAL`, and the workload may use the GPU device files and the
+driver library.
 
 `dil-native-python3` version 1 matches the DIL FirecREST execution helper:
 - the entry point starts with `#!/usr/bin/python3`;

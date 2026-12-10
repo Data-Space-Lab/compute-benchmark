@@ -71,13 +71,34 @@ Then run the tests and open a pull request. CI checks the outputs on Python
 3.9 and on the latest Python. Once the version is registered and merged it is
 immutable.
 
+## GPU profiles
+
+- **Runtime and allocation:** pin a runtime with an `accelerator`, such as
+  `dil-native-python3-cuda`, and set `allocation.gpus` above 0.
+- **Kernel:** PTX for the runtime's `ptxTarget`, launched through the driver
+  API with `ctypes`, as `gpu-int32-lcg` does. No CI change is needed: the CI
+  `ptx` job finds every `gpu` profile and compiles its kernel with `ptxas` for
+  `sm_70`, `sm_80` and `sm_90`.
+- **Exact results:**
+  - Use integer arithmetic, or floating-point operations that are correctly
+    rounded and have a fixed order: no atomics or reductions whose order
+    varies.
+  - Provide an exact CPU model of the kernel that produces the expected
+    outputs, as `compute_benchmark/gpu_reference.py` does, and test the outputs
+    against it. `seal --outputs` can't run a GPU workload, so write
+    `expected/` from the model, then seal without `--outputs`.
+  - Recheck a sample of the GPU's results on the CPU in the workload, so a
+    wrong kernel or a faulty GPU fails clearly.
+- **Test on a GPU before merging:** run the profile on a real GPU of the
+  minimum compute capability before its pull request is merged.
+
 ## Production profiles
 
 A `reference` profile is compared between backends, so beyond the rules above:
 
 - **Long enough to measure.** A reference run should last at least a few
   minutes on a typical node, so that start-up and scheduling overhead are
-  small against the work. `cpu-hash-chain` version 1 is a minimal example.
+  small against the work. `cpu-hash-chain` version 2 is a minimal example.
   Production profiles should be larger.
 - **Exact allocation.** It is what a backend's measurement means. Choose one a
   typical backend can grant, and set `threads` and `peakMemoryMiB` truthfully.

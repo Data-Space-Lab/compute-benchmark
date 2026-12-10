@@ -98,8 +98,37 @@ class ManifestRules(unittest.TestCase):
 class RepositoryRules(RepositoryCopy):
     def test_the_repository_is_valid(self):
         _, runtimes, profiles = load_repository(self.root)
-        self.assertEqual(sorted(profiles), [("cpu-hash-chain", "1"), ("cpu-hash-chain-smoke", "1")])
-        self.assertEqual(list(runtimes), [("dil-native-python3", "1")])
+        self.assertEqual(sorted(profiles), [
+            ("cpu-hash-chain", "1"), ("cpu-hash-chain", "2"),
+            ("cpu-hash-chain-smoke", "1"), ("cpu-hash-chain-smoke", "2"),
+            ("gpu-int32-lcg", "1"), ("gpu-int32-lcg-smoke", "1")])
+        self.assertEqual(sorted(runtimes), [("dil-native-python3", "1"),
+                                            ("dil-native-python3-cuda", "1")])
+
+    def test_gpu_profiles_and_only_they_pin_an_accelerator_runtime(self):
+        gpu = ("gpu-int32-lcg-smoke", "1")
+        manifest = self.manifest(gpu)
+        cpu_runtime = self.manifest()["runtime"]
+        manifest["runtime"] = cpu_runtime
+        self.write_manifest(manifest, gpu)
+        with self.assertRaisesRegex(ValidationError, "only a gpu profile, pins a runtime with"):
+            load_repository(self.root)
+
+    def test_accelerator_fields_are_strict(self):
+        from compute_benchmark.manifest import validate_runtime
+        path = self.root / "runtimes/dil-native-python3-cuda/1/runtime.json"
+        runtime = json.loads(path.read_text())
+        validate_runtime(runtime)
+        for change, message in (
+                (lambda a: a.update(ptxTarget="sm_80"), "minimum compute capability's target"),
+                (lambda a: a.update(vendor="amd"), "vendor"),
+                (lambda a: a.update(driverLibrary="/usr/lib/libcuda.so"), "driverLibrary"),
+                (lambda a: a.update(extra=1), "unknown field"),
+                (lambda a: a.pop("ptxIsa"), "missing field")):
+            changed = copy.deepcopy(runtime)
+            change(changed["accelerator"])
+            with self.assertRaisesRegex(ValidationError, message):
+                validate_runtime(changed)
 
     def test_changed_workload_bytes_fail(self):
         path = self.profile_dir() / "workload" / "hash_chain.py"
@@ -167,7 +196,7 @@ class RepositoryRules(RepositoryCopy):
             load_repository(self.root)
 
     def test_the_directory_must_match_the_manifest(self):
-        os.rename(self.profile_dir(), self.profile_dir().parent / "2")
+        os.rename(self.profile_dir(), self.profile_dir().parent / "9")
         with self.assertRaisesRegex(ValidationError, "directory must be profiles/<id>/<version>"):
             load_repository(self.root)
 

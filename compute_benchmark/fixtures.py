@@ -26,6 +26,14 @@ FIXTURES = {
         lambda: counter_stream(b"compute-benchmark/cpu-hash-chain/seed/1", 4096),
     ("cpu-hash-chain-smoke", "1", "seed.bin"):
         lambda: counter_stream(b"compute-benchmark/cpu-hash-chain/seed/1", 4096),
+    ("cpu-hash-chain", "2", "seed.bin"):
+        lambda: counter_stream(b"compute-benchmark/cpu-hash-chain/seed/1", 4096),
+    ("cpu-hash-chain-smoke", "2", "seed.bin"):
+        lambda: counter_stream(b"compute-benchmark/cpu-hash-chain/seed/1", 4096),
+    ("gpu-int32-lcg", "1", "seed.bin"):
+        lambda: counter_stream(b"compute-benchmark/gpu-int32-lcg/seed/1", 4096),
+    ("gpu-int32-lcg-smoke", "1", "seed.bin"):
+        lambda: counter_stream(b"compute-benchmark/gpu-int32-lcg/seed/1", 4096),
 }
 
 

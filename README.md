@@ -24,15 +24,44 @@ ships its bundles.
 
 | Profile | Version | Purpose | Work | Allocation |
 | --- | --- | --- | --- | --- |
-| `cpu-hash-chain` | 1 | reference: comparable in catalogues | 32 CWU | 1 node, 1 CPU, 256 MiB, 0 GPUs, 900 s |
-| `cpu-hash-chain-smoke` | 1 | smoke test only: never compared | 2 CWU | 1 node, 1 CPU, 256 MiB, 0 GPUs, 120 s |
+| `cpu-hash-chain` | 2 | reference: comparable in catalogues | 256 CWU | 1 node, 8 CPUs, 1024 MiB, 0 GPUs, 900 s |
+| `cpu-hash-chain-smoke` | 2 | smoke test only: never compared | 8 CWU | 1 node, 8 CPUs, 1024 MiB, 0 GPUs, 120 s |
+| `gpu-int32-lcg` | 1 | reference: comparable in catalogues | 512 CWU | 1 node, 1 CPU, 2048 MiB, 1 GPU, 1800 s |
+| `gpu-int32-lcg-smoke` | 1 | smoke test only: never compared | 2 CWU | 1 node, 1 CPU, 2048 MiB, 1 GPU, 300 s |
+| `cpu-hash-chain` | 1 | reference, single CPU (superseded by version 2) | 32 CWU | 1 node, 1 CPU, 256 MiB, 0 GPUs, 900 s |
+| `cpu-hash-chain-smoke` | 1 | smoke test only, single CPU | 2 CWU | 1 node, 1 CPU, 256 MiB, 0 GPUs, 120 s |
 
-Both run the same single-threaded workload. One CWU is 2^20 chained SHA-256
-digests of a 32-byte state. It is CPU-bound, with a working set of a few
-kilobytes, one 4 KiB input and one small JSON output, so memory bandwidth and
-I/O play no part. The smoke profile is too short to measure a backend. It
-exists for CI and for operators to check that a backend runs a benchmark from
-start to finish.
+Each smoke profile is too short to measure a backend. It exists for CI and
+for operators to check that a backend runs a benchmark from start to finish.
+
+### CPU: `cpu-hash-chain`
+
+One CWU is 2^20 chained SHA-256 digests of a 32-byte state.
+- **Version 2** runs 8 worker processes in parallel, one per CPU, each with
+  its own chain.
+- **Version 1** runs one chain on one CPU. It stays published: a registered
+  version never changes, and measurements made with it stay attached to it.
+
+The workload is CPU-bound, with a working set of a few kilobytes, a 4 KiB input
+and one small JSON output, so memory bandwidth and I/O play no part.
+
+### GPU: `gpu-int32-lcg`
+
+Measures the 32-bit integer multiply-add throughput of one NVIDIA GPU of
+compute capability 7.0 or later: V100 and every newer GPU.
+- **Work:** 1,048,576 GPU threads each advance four independent linear
+  congruential chains. One CWU is one kernel launch of 2^18 steps per chain,
+  2^40 multiply-adds in all.
+- **What the node needs:** only the NVIDIA driver, through runtime
+  `dil-native-python3-cuda`. The workload loads `libcuda.so.1` with Python's
+  `ctypes` and gives the driver a PTX kernel (ISA 6.0, target `sm_70`) to
+  compile at run time. No CUDA toolkit or Python package is needed.
+- **Deterministic results:** integer arithmetic makes the result exact on every
+  GPU. The reference outputs come from an exact CPU model of the kernel
+  (`compute_benchmark/gpu_reference.py`), and each run also rechecks a sample
+  of threads on the CPU.
+- **Compilation check:** CI compiles the kernel with NVIDIA's `ptxas` for
+  `sm_70`, `sm_80` and `sm_90`.
 
 `registry.json` lists every published profile version with its manifest
 digest. A registered version never changes and is never removed.
@@ -77,7 +106,10 @@ the profile's exact allocation.
 PYTHONPATH=. python3 -m unittest discover -s tests
 ```
 
-Runs the tests. Set `COMPUTE_BENCHMARK_QUICK=1` to skip the 32 CWU reference run.
+Runs the tests. Set `COMPUTE_BENCHMARK_QUICK=1` to skip the long CPU reference
+runs. A GPU profile can't run on a machine without an NVIDIA GPU: `run` then
+fails with a clear message, and the tests check its reference outputs against
+the CPU model instead.
 
 ## Verifying a release
 
