@@ -67,6 +67,11 @@ workload must not depend on anything its runtime definition doesn't promise:
 - only the listed environment variables;
 - no other files than its own code, its inputs and its working directory.
 
-Its outputs must not depend on the interpreter version, the machine, the time
-or randomness. `exact-sha256` validation fails any run whose outputs differ
+A GPU runtime also lets the workload use the GPU device files and the driver
+library. Its kernels must be PTX for the runtime's `ptxTarget`, compiled by
+the driver at run time, so one kernel runs on the minimum GPU and every later
+one.
+
+Its outputs must not depend on the interpreter version, the machine, the GPU
+model, the time or randomness. `exact-sha256` validation fails any run whose outputs differ
 from the reference by a single byte.

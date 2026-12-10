@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "id": "cpu-hash-chain",
+    "version": "2",
+    "workloadClass": "cpu-integer",
+    "purpose": "reference",
+    "title": "CPU hash chain, 8 CPUs (reference)",
+    "description": "Reference CPU profile on 8 CPUs in parallel: 256 CWU of chained SHA-256 in 8 worker processes. Its measured CWU/s is comparable between backends for this exact profile version and allocation. Version 1 ran on one CPU."
+  },
+  "work": {
+    "referenceCwu": 256,
+    "definition": "One CWU is 1,048,576 (2^20) chained SHA-256 digests of a 32-byte state (state = SHA-256(state)) in one of the workers' independent chains, as computed by workload/hash_chain.py of this profile version. A reference run performs exactly referenceCwu units, split evenly over the workers, one worker process per CPU."
+  },
+  "characteristics": {
+    "boundBy": "cpu",
+    "threads": 8,
+    "peakMemoryMiB": 256,
+    "readBytes": 32768,
+    "writeBytes": 19259,
+    "summary": "Eight worker processes, one per CPU, each hashing a few kilobytes of state; each reads the 4 KiB input once, and one small JSON file is written. Memory bandwidth and I/O are negligible."
+  },
+  "runtime": {
+    "id": "dil-native-python3",
+    "version": "1",
+    "sha256": "3a042350386095f63f920ad3e04bed6db3c0c5957363f4f714dae3969e8acdd5"
+  },
+  "workload": {
+    "entrypoint": "hash_chain.py",
+    "arguments": [
+      "--units",
+      "256",
+      "--workers",
+      "8"
+    ],
+    "files": [
+      {
+        "name": "hash_chain.py",
+        "bytes": 4189,
+        "sha256": "260bd2c3b8e67e00d8180556a4a9453c493789b05185cf5feaa87240720d7cce"
+      }
+    ],
+    "sha256": "3723e3f2f7e32229e750cb9349cc666d368b526ac58b6f0655cfd586c00ccf8f"
+  },
+  "inputs": [
+    {
+      "slot": "seed",
+      "name": "seed.bin",
+      "bytes": 4096,
+      "sha256": "b898dc8d8fddfefc195f8564c17aa681650a4ab2448770a67a082ff6de3f95f3",
+      "license": "Apache-2.0",
+      "redistributable": true
+    }
+  ],
+  "allocation": {
+    "nodes": 1,
+    "cpus": 8,
+    "memoryMiB": 1024,
+    "gpus": 0,
+    "walltimeSeconds": 900
+  },
+  "outputs": [
+    {
+      "name": "result.json",
+      "bytes": 19259,
+      "sha256": "f9849664a0e283c7ea3277c306e8c1504b71f7770d52d0f021ea68c179911f1f"
+    }
+  ],
+  "validation": {
+    "method": "exact-sha256",
+    "outputs": [
+      "result.json"
+    ]
+  }
+}

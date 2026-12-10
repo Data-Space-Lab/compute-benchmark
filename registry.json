@@ -9,10 +9,34 @@
       "sha256": "318a60fef4f729c551c48a8a7e33a2ecacf04aaeaa307636a7197ed056507bea"
     },
     {
+      "id": "cpu-hash-chain",
+      "version": "2",
+      "purpose": "reference",
+      "sha256": "a76611a670a13d8073eeab652f8f226ee4ef502463ae1c635a1de8c5156bed60"
+    },
+    {
       "id": "cpu-hash-chain-smoke",
       "version": "1",
       "purpose": "smoke",
       "sha256": "d7f1730a6b5e3229b4fb4e6ea70dfc07c3db927c1d234006cde57202d4aff5a7"
+    },
+    {
+      "id": "cpu-hash-chain-smoke",
+      "version": "2",
+      "purpose": "smoke",
+      "sha256": "7095e14ea527f01e452e229ebb3c35b3afc8a09d46ad1503cc80bbb106f6bacc"
+    },
+    {
+      "id": "gpu-int32-lcg",
+      "version": "1",
+      "purpose": "reference",
+      "sha256": "120ef81d3902b009f0fb4217edebb0206fcfc422bb0fa0eafcb657bf4a464d9a"
+    },
+    {
+      "id": "gpu-int32-lcg-smoke",
+      "version": "1",
+      "purpose": "smoke",
+      "sha256": "3576256605b965534aa2367bd040ab2ce780d1f503ac901458ff8b4470f94a57"
     }
   ]
 }

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "id": "gpu-int32-lcg-smoke",
+    "version": "1",
+    "workloadClass": "gpu",
+    "purpose": "smoke",
+    "title": "GPU 32-bit integer chains (smoke test)",
+    "description": "Smoke test only: 2 CWU of the gpu-int32-lcg version 1 workload, for CI and operator checks that a backend runs a GPU benchmark end to end. Too short to measure a backend; never use it for catalogue comparisons."
+  },
+  "work": {
+    "referenceCwu": 2,
+    "definition": "One CWU is one launch of the kernel in workload/gpu_lcg.py of this profile version: 1,048,576 GPU threads each advance four 32-bit linear congruential chains by 262,144 (2^18) steps, 2^40 32-bit multiply-adds in all. A reference run performs exactly referenceCwu launches on the same state."
+  },
+  "characteristics": {
+    "boundBy": "gpu",
+    "threads": 1,
+    "peakMemoryMiB": 1024,
+    "readBytes": 4096,
+    "writeBytes": 404,
+    "summary": "Integer multiply-add throughput of one NVIDIA GPU (compute capability 7.0 or later, such as V100). One host thread prepares 16 MiB of state, copies it to the GPU once and back once; the kernel keeps its state in registers. Host CPU, memory and I/O are negligible."
+  },
+  "runtime": {
+    "id": "dil-native-python3-cuda",
+    "version": "1",
+    "sha256": "9dc5a2a7734cefd75af21a92f466357de91680945daaac5dd4d915c95b403d0f"
+  },
+  "workload": {
+    "entrypoint": "gpu_lcg.py",
+    "arguments": [
+      "--units",
+      "2"
+    ],
+    "files": [
+      {
+        "name": "gpu_lcg.py",
+        "bytes": 9860,
+        "sha256": "fa7a608c776d79b1a3e9aecff6b9354047b39f5b5052677eb6886c8265323c9e"
+      }
+    ],
+    "sha256": "79e999b06b8770cc383e05925ceb9e87f745942e16cda5a9ee4007ce658017d8"
+  },
+  "inputs": [
+    {
+      "slot": "seed",
+      "name": "seed.bin",
+      "bytes": 4096,
+      "sha256": "7bdbc65376f3ba788f7bb62461dd2ee834d4f132d6e8bd96a0b23e133c720024",
+      "license": "Apache-2.0",
+      "redistributable": true
+    }
+  ],
+  "allocation": {
+    "nodes": 1,
+    "cpus": 1,
+    "memoryMiB": 2048,
+    "gpus": 1,
+    "walltimeSeconds": 300
+  },
+  "outputs": [
+    {
+      "name": "result.json",
+      "bytes": 404,
+      "sha256": "0813b51ba02039083aa4a7be364a419dac12ff17f9029556d1503ab15a58490e"
+    }
+  ],
+  "validation": {
+    "method": "exact-sha256",
+    "outputs": [
+      "result.json"
+    ]
+  }
+}

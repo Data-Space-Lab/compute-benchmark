@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "dil-native-python3-cuda",
+  "version": "1",
+  "kind": "native",
+  "description": "As dil-native-python3, on a node with an NVIDIA GPU allocated to the job: the entry point starts with #!/usr/bin/python3 and imports the Python standard library only. It loads the NVIDIA driver's libcuda.so.1 with ctypes and runs PTX kernels, which the driver compiles at run time, through the CUDA driver API. No CUDA toolkit, compiler or Python package is needed. The job may read the GPU device files and the driver library in addition to its own code, inputs and working directory; it has no network.",
+  "interpreter": "/usr/bin/python3",
+  "minimumVersion": "3.9",
+  "modules": "standard-library",
+  "network": "none",
+  "environment": [
+    "PATH",
+    "LC_ALL",
+    "HOME",
+    "DIL_WORK_DIR",
+    "DIL_CODE_DIR",
+    "DIL_INPUTS_DIR",
+    "DIL_INPUT_INDEX",
+    "DIL_OUTPUT_DIR",
+    "CUDA_VISIBLE_DEVICES",
+    "GPU_DEVICE_ORDINAL"
+  ],
+  "accelerator": {
+    "vendor": "nvidia",
+    "driverLibrary": "libcuda.so.1",
+    "minimumComputeCapability": "7.0",
+    "ptxIsa": "6.0",
+    "ptxTarget": "sm_70"
+  }
+}

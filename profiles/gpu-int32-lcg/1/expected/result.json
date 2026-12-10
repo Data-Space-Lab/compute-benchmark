@@ -1,0 +1,21 @@
+{
+  "blocks": 4096,
+  "final": "dc8148e025a9d383066fb37db3981e2881caa30891f8fc29edd307fc49a39b18",
+  "first": [
+    581478480,
+    500143367,
+    807033657,
+    820764539,
+    2358321899,
+    3751309260,
+    1591984626,
+    2996855100
+  ],
+  "stepsPerUnit": 262144,
+  "streams": 4,
+  "threads": 1048576,
+  "threadsPerBlock": 256,
+  "units": 512,
+  "workload": "gpu-int32-lcg",
+  "workloadVersion": "1"
+}

@@ -34,7 +34,7 @@ class ReferenceOutputs(unittest.TestCase):
     def test_the_reference_work_matches_the_arguments(self):
         for profile in self.profiles.values():
             arguments = profile.manifest["workload"]["arguments"]
-            self.assertEqual(arguments, ["--units", str(profile.manifest["work"]["referenceCwu"])])
+            self.assertEqual(arguments[:2], ["--units", str(profile.manifest["work"]["referenceCwu"])])
 
     def test_only_the_reference_profile_is_catalogue_comparable(self):
         self.assertTrue(comparable(self.profiles[REFERENCE]))
