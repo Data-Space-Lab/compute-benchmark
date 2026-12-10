@@ -10,22 +10,30 @@ permissions:
 
 jobs:
   test:
+    name: test (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    # The runtime's minimum, 3.9, has no build for current runners; its
+    # official image runs it instead.
+    container: ${{ matrix.image }}
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.9", "3.13"]
+        include:
+          - python: "3.9"
+            image: python:3.9
+          - python: "3.13"
+            image: python:3.13
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Validate profiles, runtimes and registry
-        run: python -m compute_benchmark validate
+        run: python3 -m compute_benchmark validate
       - name: Run the tests (includes the reference outputs)
-        run: PYTHONPATH=. python -m unittest discover -s tests -v
+        run: PYTHONPATH=. python3 -m unittest discover -s tests -v
       - name: Bundles are reproducible
         run: |
-          python -m compute_benchmark build --out dist-a
-          python -m compute_benchmark build --out dist-b
+          python3 -m compute_benchmark build --out dist-a
+          python3 -m compute_benchmark build --out dist-b
           diff -r dist-a dist-b
           sha256sum dist-a/*

@@ -17,12 +17,12 @@ jobs:
           python-version: "3.13"
       - name: Validate and test
         run: |
-          python -m compute_benchmark validate
-          PYTHONPATH=. python -m unittest discover -s tests
+          python3 -m compute_benchmark validate
+          PYTHONPATH=. python3 -m unittest discover -s tests
       - name: Build the release for this exact commit
-        run: python -m compute_benchmark release --tag "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --out dist
+        run: python3 -m compute_benchmark release --tag "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --out dist
       - name: Verify the assets against the checkout
-        run: python -m compute_benchmark verify-release dist/release.json --git .
+        run: python3 -m compute_benchmark verify-release dist/release.json --git .
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
