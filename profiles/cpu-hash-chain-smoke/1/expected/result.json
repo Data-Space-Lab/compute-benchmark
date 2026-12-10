@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    "7b2e9e5923fe698da8ed8742412b5ce9905cd5d4280e22ca83d3f3a35f492cd5",
+    "44224621cdd53aa90af35816976a9769ed83ea4424015421db245deab422c414"
+  ],
+  "final": "44224621cdd53aa90af35816976a9769ed83ea4424015421db245deab422c414",
+  "unitIterations": 1048576,
+  "units": 2,
+  "workload": "cpu-hash-chain",
+  "workloadVersion": "1"
+}

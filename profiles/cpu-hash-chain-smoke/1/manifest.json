@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "id": "cpu-hash-chain-smoke",
+    "version": "1",
+    "workloadClass": "cpu-integer",
+    "purpose": "smoke",
+    "title": "CPU hash chain (smoke test)",
+    "description": "Smoke test only: 2 CWU of the same workload, for CI and operator checks that a backend runs a benchmark end to end. Too short to measure a backend; never use it for catalogue comparisons."
+  },
+  "work": {
+    "referenceCwu": 2,
+    "definition": "One CWU is 1,048,576 (2^20) chained SHA-256 digests of a 32-byte state (state = SHA-256(state)), as computed by workload/hash_chain.py of this profile version. A reference run performs exactly referenceCwu units."
+  },
+  "characteristics": {
+    "boundBy": "cpu",
+    "threads": 1,
+    "peakMemoryMiB": 64,
+    "readBytes": 4096,
+    "writeBytes": 350,
+    "summary": "Single-threaded integer and hashing work on a few kilobytes of state; reads one 4 KiB input once and writes one small JSON file. Memory bandwidth and I/O are negligible."
+  },
+  "runtime": {
+    "id": "dil-native-python3",
+    "version": "1",
+    "sha256": "3a042350386095f63f920ad3e04bed6db3c0c5957363f4f714dae3969e8acdd5"
+  },
+  "workload": {
+    "entrypoint": "hash_chain.py",
+    "arguments": [
+      "--units",
+      "2"
+    ],
+    "files": [
+      {
+        "name": "hash_chain.py",
+        "bytes": 2402,
+        "sha256": "ae3c24bbaecd4291eda8adbad2ba04066b32485f4d2dd08891d9f041eb5cff41"
+      }
+    ],
+    "sha256": "8f041abf93d52898a63356e6c2150fd65e1297f5025051ed8ac363f5f7f9d0ce"
+  },
+  "inputs": [
+    {
+      "slot": "seed",
+      "name": "seed.bin",
+      "bytes": 4096,
+      "sha256": "b898dc8d8fddfefc195f8564c17aa681650a4ab2448770a67a082ff6de3f95f3",
+      "license": "Apache-2.0",
+      "redistributable": true
+    }
+  ],
+  "allocation": {
+    "nodes": 1,
+    "cpus": 1,
+    "memoryMiB": 256,
+    "gpus": 0,
+    "walltimeSeconds": 120
+  },
+  "outputs": [
+    {
+      "name": "result.json",
+      "bytes": 350,
+      "sha256": "98ad900d7afe3d0f620d67ef72b08cd85f144c0557bf6f7d940d0a9e09b7c07e"
+    }
+  ],
+  "validation": {
+    "method": "exact-sha256",
+    "outputs": [
+      "result.json"
+    ]
+  }
+}

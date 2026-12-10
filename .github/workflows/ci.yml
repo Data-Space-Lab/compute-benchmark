@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Validate profiles, runtimes and registry
+        run: python -m compute_benchmark validate
+      - name: Run the tests (includes the reference outputs)
+        run: PYTHONPATH=. python -m unittest discover -s tests -v
+      - name: Bundles are reproducible
+        run: |
+          python -m compute_benchmark build --out dist-a
+          python -m compute_benchmark build --out dist-b
+          diff -r dist-a dist-b
+          sha256sum dist-a/*

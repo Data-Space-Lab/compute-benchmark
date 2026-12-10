@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dil-native-python3",
+  "version": "1",
+  "kind": "native",
+  "description": "A workload bundle run directly on the execution node by the DIL FirecREST execution helper: the entry point starts with #!/usr/bin/python3, imports the Python standard library only, has no network and receives only the listed environment variables. The interpreter's version does not change the outputs.",
+  "interpreter": "/usr/bin/python3",
+  "minimumVersion": "3.9",
+  "modules": "standard-library",
+  "network": "none",
+  "environment": [
+    "PATH",
+    "LC_ALL",
+    "HOME",
+    "DIL_WORK_DIR",
+    "DIL_CODE_DIR",
+    "DIL_INPUTS_DIR",
+    "DIL_INPUT_INDEX",
+    "DIL_OUTPUT_DIR"
+  ]
+}

@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate and test
+        run: |
+          python -m compute_benchmark validate
+          PYTHONPATH=. python -m unittest discover -s tests
+      - name: Build the release for this exact commit
+        run: python -m compute_benchmark release --tag "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --out dist
+      - name: Verify the assets against the checkout
+        run: python -m compute_benchmark verify-release dist/release.json --git .
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/release.json dist/*.tar.gz \
+            --title "compute-benchmark $GITHUB_REF_NAME" \
+            --notes "Profiles pinned at commit $GITHUB_SHA. Verify with: python3 -m compute_benchmark verify-release release.json"

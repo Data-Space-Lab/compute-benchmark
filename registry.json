@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Data-Space-Lab/compute-benchmark",
+  "profiles": [
+    {
+      "id": "cpu-hash-chain",
+      "version": "1",
+      "purpose": "reference",
+      "sha256": "318a60fef4f729c551c48a8a7e33a2ecacf04aaeaa307636a7197ed056507bea"
+    },
+    {
+      "id": "cpu-hash-chain-smoke",
+      "version": "1",
+      "purpose": "smoke",
+      "sha256": "d7f1730a6b5e3229b4fb4e6ea70dfc07c3db927c1d234006cde57202d4aff5a7"
+    }
+  ]
+}
